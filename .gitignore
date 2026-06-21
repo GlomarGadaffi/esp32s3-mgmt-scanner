@@ -1,0 +1,12 @@
+# ESP-IDF build output
+/build/
+
+# Generated sdkconfig (keep sdkconfig.defaults). Regenerated per-target by idf.py.
+/sdkconfig
+/sdkconfig.old
+
+# Editor / OS cruft
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db

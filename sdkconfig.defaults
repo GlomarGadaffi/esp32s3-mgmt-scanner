@@ -1,0 +1,61 @@
+# --- Promiscuous WiFi management-frame scanner defaults ---------------------
+# Target board: stemmons-draftsman  (ESP32-S3, 16 MB QIO flash, 8 MB octal PSRAM)
+# ESP-IDF 6.0.1
+
+# Keep INFO so the startup banner + warnings show, but the per-frame decode
+# uses printf() (not ESP_LOGI) so it is unaffected by log level. Drop to WARN
+# if console formatting of the log subsystem ever becomes a bottleneck.
+CONFIG_LOG_DEFAULT_LEVEL_INFO=y
+
+# --- Flash (matches the board: 16 MB, QIO @ 80 MHz) -------------------------
+CONFIG_ESPTOOLPY_FLASHMODE_QIO=y
+CONFIG_ESPTOOLPY_FLASHFREQ_80M=y
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+CONFIG_ESPTOOLPY_FLASHSIZE="16MB"
+
+# Plenty of room for the sniffer app; use the large single-app layout.
+CONFIG_PARTITION_TABLE_SINGLE_APP_LARGE=y
+
+# --- PSRAM (8 MB octal/OPI @ 80 MHz) ----------------------------------------
+# The capture queue is allocated here at runtime (heap_caps_malloc SPIRAM), so
+# it can be sized to ~1 MB and almost never drop on bursts.
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_OCT=y
+CONFIG_SPIRAM_TYPE_AUTO=y
+CONFIG_SPIRAM_SPEED_80M=y
+CONFIG_SPIRAM_BOOT_INIT=y
+CONFIG_SPIRAM_USE_MALLOC=y
+# Allow large single allocations to be served straight from PSRAM.
+CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL=16384
+
+# --- Console over native USB-Serial-JTAG ------------------------------------
+# The board's USB-C is wired to the S3 native USB pins (GPIO19/20). Route the
+# console there so `idf.py monitor` works over the same cable used to flash,
+# and at far higher throughput than a 115200 UART (helps the printing consumer
+# keep up). If your unit instead routes USB through a UART bridge, switch this
+# to CONFIG_ESP_CONSOLE_UART_DEFAULT=y.
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+
+# --- WiFi RX path: maximize buffering so the driver rarely drops frames ------
+CONFIG_ESP_WIFI_STATIC_RX_BUFFER_NUM=24
+CONFIG_ESP_WIFI_DYNAMIC_RX_BUFFER_NUM=64
+CONFIG_ESP_WIFI_DYNAMIC_TX_BUFFER_NUM=16
+CONFIG_ESP_WIFI_RX_BA_WIN=16
+
+# Management/control short-buffers held for promiscuous delivery before drop.
+CONFIG_ESP_WIFI_MGMT_SBUF_NUM=32
+
+# Run the WiFi driver task on PRO_CPU (core 0). Consumer/hopper/stats tasks are
+# pinned to APP_CPU (core 1) in code, so RX and heavy printing never share a core.
+CONFIG_ESP_WIFI_TASK_PINNED_TO_CORE_0=y
+
+# --- Task stack / CPU --------------------------------------------------------
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=4096
+
+# 240 MHz for headroom during heavy traffic.
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ=240
+
+# Higher FreeRTOS tick rate -> finer-grained channel dwell and lower scheduling
+# latency for the consumer task draining the queue.
+CONFIG_FREERTOS_HZ=1000
