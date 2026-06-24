@@ -11,7 +11,7 @@ networks you own or are authorized to monitor.
 
 ## Target hardware
 
-Tuned for the **[stemmons-draftsman](https://github.com/GlomarGadaffi/stemmons-draftsman)**
+Tuned for the **[jc3248-display-driver](https://github.com/GlomarGadaffi/jc3248-display-driver)**
 board: ESP32-S3, 16 MB QIO flash, 8 MB octal PSRAM @ 80 MHz, native USB.
 
 - 2.4 GHz only (the S3 radio has no 5 GHz). For 5 GHz management frames you'd
